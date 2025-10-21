@@ -235,7 +235,7 @@ def upload():
                 doc_logger.logger.info("📋 USING BUILT-IN TEMPLATE STRUCTURE - No file upload needed")
                 
                 # 使用文本模式直接生成JSON格式的教学设计
-                doc_logger.log_ai_processing_start("qwen-long")
+                doc_logger.log_ai_processing_start("qwen-max")
                 doc_logger.log_ai_processing_stage("json_generation", "Generating structured JSON directly")
                 
                 # 构建提示词（直接生成JSON格式）
@@ -244,12 +244,12 @@ def upload():
                 # 详细的DEBUG信息
                 logger.debug(f"🤖 AI PROCESSING DETAILS:")
                 logger.debug(f"  📝 PROMPT LENGTH: {len(prompt)} characters")
-                logger.debug(f"  🎯 MODEL: qwen-long")
+                logger.debug(f"  🎯 MODEL: qwen-max")
                 logger.debug(f"  ⚙️ API CONFIG: temperature=0.7, top_p=0.8, max_tokens=4000")
                 
                 logger.debug("🚀 STARTING AI CONVERSATION...")
                 start_time = time.time()
-                ai_result = llm_client.call_model(prompt, model="qwen-long")
+                ai_result = llm_client.call_model(prompt, model="qwen-max")
                 end_time = time.time()
                 processing_time = end_time - start_time
                 logger.debug(f"📡 AI RESPONSE RECEIVED: success={ai_result.get('success')}")
@@ -257,7 +257,7 @@ def upload():
                 
                 if ai_result['success']:
                     response_length = len(ai_result.get('text', ''))
-                    doc_logger.log_ai_processing_complete(True, response_length, "qwen-long")
+                    doc_logger.log_ai_processing_complete(True, response_length, "qwen-max")
                     
                     doc_logger.logger.info("✅ AI PROCESSING SUCCESSFUL - Updating file status")
                     uploaded_files[file_id]['status'] = 'completed'
@@ -268,7 +268,7 @@ def upload():
                     uploaded_files[file_id]['cached_data'] = {
                         'json_data': ai_result['text'],
                         'generated_time': time.time(),
-                        'model_used': 'qwen-long'
+                        'model_used': 'qwen-max'
                     }
                     # 存储整个流程的开始时间，用于计算总耗时
                     uploaded_files[file_id]['overall_start_time'] = overall_start_time
@@ -291,7 +291,7 @@ def upload():
                         'model': ai_result.get('model')
                     })
                 else:
-                    doc_logger.log_ai_processing_complete(False, 0, "qwen-long")
+                    doc_logger.log_ai_processing_complete(False, 0, "qwen-max")
                     doc_logger.logger.error(f"❌ AI PROCESSING FAILED: {ai_result.get('message', 'Unknown error')}")
                     uploaded_files[file_id]['status'] = 'failed'
                     uploaded_files[file_id]['error'] = ai_result.get('message', 'AI处理失败')

@@ -66,13 +66,12 @@ def get_teaching_design_prompt(user_file_content: str, template_file_content: st
     
     prompt = f"""你是一位精通教学法和课程设计的专家。请基于"思维发展型课堂"模型，根据用户提供的学习材料，创建一份全面、高质量的教学设计。
 
-**重要：请严格按照以下JSON格式输出结果，不要包含任何其他文字或解释。**
+**重要：严格按JSON格式输出，无其他文字。**
 
-**输入材料：**
-1. 用户上传的学习材料内容：
+**学习材料：**
 {user_file_content}
 
-2. 教学设计模板结构参考：
+**模板结构：**
 {template_content}
 
 **输出要求：**
@@ -80,18 +79,18 @@ def get_teaching_design_prompt(user_file_content: str, template_file_content: st
 
 ```json
 {{
-    "lesson_name": "课例名称（使用学习材料的标题或核心主题）",
-    "grade_level": "学段年级（如：小学一年级、初中二年级、高中一年级）",
-    "subject": "学科（如：语文、数学、英语、物理、化学、生物、历史、地理、政治）",
-    "textbook_version": "教材版本（如：人教版、苏教版、北师大版等，或填写'根据所给材料'）",
+    "lesson_name": "课例名称（使用材料标题或核心主题）",
+    "grade_level": "学段年级（如：高中一年级）",
+    "subject": "学科（如：语文、数学、生物）",
+    "textbook_version": "教材版本（如：人教版或'根据所给材料'）",
     "lesson_period": "第1课时",
     "teacher_school": "XX学校",
     "teacher_name": "XX教师",
-    "summary": "摘要（300-500字，概括课程核心主题、传统教学痛点、本课教学方法特色）",
-    "content_analysis": "教学内容分析（分析核心知识点和技能要求，在课程体系中的位置）",
-    "learner_analysis": "学习者分析（根据学段年级描述学生特征、已有知识水平、认知发展阶段）",
-    "learning_objectives": "学习目标及重难点（3-4个具体可测量的目标，使用行为动词，标注重点和难点，必须采用序号形式呈现）",
-    "lesson_structure": "课例结构（整体教学流程，如：导入→新知探究→巩固练习→总结与拓展）",
+    "summary": "摘要（300-500字，核心主题、教学痛点、方法特色）",
+    "content_analysis": "教学内容分析（核心知识点、技能要求、课程体系位置）",
+    "learner_analysis": "学习者分析（学生特征、知识水平、认知阶段）",
+    "learning_objectives": "学习目标（3-4个具体可测量目标，使用行为动词，标注重点难点，序号形式）",
+    "lesson_structure": "课例结构（教学流程，如：导入→新知探究→巩固练习→总结与拓展）",
     "learning_activities": [
         {{
             "name": "活动环节名称",
@@ -106,8 +105,8 @@ def get_teaching_design_prompt(user_file_content: str, template_file_content: st
             "activity_intent": "该活动的教学意图和目的"
         }}
     ],
-    "blackboard_design": "板书设计（用文本描述板书布局，包括关键术语、图示和总结）",
-    "homework_extension": "作业与拓展学习设计（1-2个家庭作业或拓展活动）",
+    "blackboard_design": "板书设计（文本描述布局，包括关键术语、图示和总结）",
+    "homework_extension": "作业拓展（1-2个作业或拓展活动）",
     "materials_design": "素材设计（学习单、练习纸等，如无则写'本课未设计额外学习素材'）",
     "reflection_thinking_points": [
         {{
@@ -129,12 +128,11 @@ def get_teaching_design_prompt(user_file_content: str, template_file_content: st
 **内容分析指导：**
 在开始设计lesson_structure之前，请先仔细分析上传文档：
 1. 识别文档中的所有知识点、概念、原理、方法或技能
-2. 确定每个知识点的复杂程度和教学要求
-3. 分析知识点之间的关系和逻辑顺序
-4. 确定哪些知识点需要独立的教学环节
-5. 规划整体教学流程，确保每个知识点都得到充分教授
-6. 识别文档中已有的教学活动建议或教学要求
-7. 分析文档中的教学方法、活动设计、评价方式等教学要素
+2. 分析知识点之间的关系和逻辑顺序
+3. 确定哪些知识点需要独立的教学环节
+4. 规划整体教学流程，确保每个知识点都得到充分教授
+5. 识别文档中已有的教学活动建议或教学要求
+6. 分析文档中的教学方法、活动设计、评价方式等教学要素
 
 **内容相符与优化原则：**
 - 如果文档中已经包含教学活动建议，教学设计应该在此基础上进行优化和完善
@@ -162,7 +160,6 @@ def get_teaching_design_prompt(user_file_content: str, template_file_content: st
 - 不同的知识点必须在不同的教学环节中教授，不能混在一起
 - 每个环节应该专注于一个核心知识点或技能
 - 如果文档涉及多个概念，需要为每个概念设计独立的环节
-- 复杂的概念可以分解为多个子环节，但每个子环节仍应保持焦点明确
 
 1. **课例名称**：使用学习材料的标题或核心主题
 2. **学段年级**：根据材料内容复杂程度推断合适的学段年级

@@ -193,36 +193,48 @@ class TemplateProcessor:
         
         return template_data
     
-    def _format_learning_objectives(self, learning_objectives: str) -> str:
+    def _format_learning_objectives(self, learning_objectives) -> str:
         """
         格式化学习目标，确保采用序号形式呈现
         
         Args:
-            learning_objectives: 学习目标字符串
+            learning_objectives: 学习目标（可能是字符串或列表）
             
         Returns:
             str: 格式化后的学习目标字符串（序号形式）
         """
-        try:
-            # 尝试解析JSON格式
-            import json
-            objectives_data = json.loads(learning_objectives)
-            
-            if isinstance(objectives_data, list):
-                # 如果是列表格式，转换为编号列表
-                formatted_objectives = []
-                for i, obj in enumerate(objectives_data, 1):
-                    if isinstance(obj, dict) and 'objective' in obj:
-                        formatted_objectives.append(f"{i}. {obj['objective']}")
-                    else:
-                        formatted_objectives.append(f"{i}. {str(obj)}")
-                return '\n'.join(formatted_objectives)
-            else:
-                return learning_objectives
+        # 首先处理列表类型
+        if isinstance(learning_objectives, list):
+            formatted_objectives = []
+            for i, obj in enumerate(learning_objectives, 1):
+                if isinstance(obj, dict) and 'objective' in obj:
+                    formatted_objectives.append(f"{i}. {obj['objective']}")
+                else:
+                    formatted_objectives.append(f"{i}. {str(obj)}")
+            return '\n'.join(formatted_objectives)
+        
+        # 处理字符串类型
+        if isinstance(learning_objectives, str):
+            try:
+                # 尝试解析JSON格式
+                import json
+                objectives_data = json.loads(learning_objectives)
                 
-        except (json.JSONDecodeError, TypeError):
-            # 如果不是JSON格式，检查是否已经是序号格式
-            lines = learning_objectives.strip().split('\n')
+                if isinstance(objectives_data, list):
+                    # 如果是列表格式，转换为编号列表
+                    formatted_objectives = []
+                    for i, obj in enumerate(objectives_data, 1):
+                        if isinstance(obj, dict) and 'objective' in obj:
+                            formatted_objectives.append(f"{i}. {obj['objective']}")
+                        else:
+                            formatted_objectives.append(f"{i}. {str(obj)}")
+                    return '\n'.join(formatted_objectives)
+                else:
+                    return learning_objectives
+                    
+            except (json.JSONDecodeError, TypeError):
+                # 如果不是JSON格式，检查是否已经是序号格式
+                lines = learning_objectives.strip().split('\n')
             formatted_lines = []
             
             for i, line in enumerate(lines):
