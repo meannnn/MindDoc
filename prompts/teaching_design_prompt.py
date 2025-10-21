@@ -5,17 +5,64 @@
 用于指导LLM生成符合JSON格式的教学设计数据
 """
 
-def get_teaching_design_prompt(user_file_content: str, template_file_content: str) -> str:
+def get_teaching_design_prompt(user_file_content: str, template_file_content: str = None) -> str:
     """
     获取教学设计生成提示词
     
     Args:
         user_file_content: 用户上传文件的文本内容
-        template_file_content: 模板文件的文本内容
+        template_file_content: 模板文件的文本内容（可选，如果为None则使用内置模板结构）
         
     Returns:
         str: 完整的提示词
     """
+    
+    # 内置的思维发展型课堂教学设计模板结构
+    built_in_template = """
+思维发展型课堂教学设计模板结构：
+
+【表头信息】
+- 课例名称：使用学习材料的标题或核心主题
+- 学段年级：根据材料内容复杂程度推断（如：小学一年级、初中二年级、高中一年级）
+- 学科：识别对应的学科（如：语文、数学、英语、物理、化学、生物、历史、地理、政治）
+- 教材版本：填写"根据所给材料"或进行推断
+- 课时说明：第1课时
+- 教师单位：XX学校
+- 教师姓名：XX教师
+
+【摘要】
+用300-500字概括本节课的常规设计及其教学实施时的痛点，本课例的设计意图、采用的手段及期望体现的特色。
+
+【教学内容分析】
+对教学背景与教学内容进行简析，围绕新课标要求、教材设计意图及主题板块知识前后的关联等进行介绍说明。
+
+【学习者分析】
+对学习者的已有知识水平、思维发展阶段、认知行为特点等相关情况进行简析。
+
+【学习目标及重难点】
+在学科核心素养框架的指导下，列出本节课的学习目标。目标要具体、可达成、可评价，数量2-5条较为合适。重难点直接在目标后括弧标注。
+
+【课例结构】
+借助可视化工具（流程图、思维导图或概念图）呈现本节课的整体结构。
+
+【学习活动设计】
+教学过程详略得当，每个环节先撰写具体过程，再填写环节解读表体现该环节的关键任务，并进行核心要素与设计意图的说明。各环节后需写明设计意图。
+
+【板书设计】
+给出板书示意图或实拍图。
+
+【作业与拓展学习设计】
+简要给出作业说明或课后拓展学习设计，体现本节课与后续学习的衔接。
+
+【素材设计】
+如有完整的学生课前预习单、课上学习单、小组合作学习材料、课后练习单等，请在此处补充呈现。
+
+【反思：思维训练点】
+梳理出本课例中的认知冲突设计、思维图示运用以及变式设计。
+"""
+    
+    # 使用传入的模板内容或内置模板
+    template_content = template_file_content if template_file_content else built_in_template
     
     prompt = f"""你是一位精通教学法和课程设计的专家。请基于"思维发展型课堂"模型，根据用户提供的学习材料，创建一份全面、高质量的教学设计。
 
@@ -25,8 +72,8 @@ def get_teaching_design_prompt(user_file_content: str, template_file_content: st
 1. 用户上传的学习材料内容：
 {user_file_content}
 
-2. 教学设计模板内容：
-{template_file_content}
+2. 教学设计模板结构参考：
+{template_content}
 
 **输出要求：**
 请分析学习材料，并严格按照以下JSON格式输出教学设计数据：
@@ -163,6 +210,18 @@ def get_teaching_design_prompt(user_file_content: str, template_file_content: st
 现在请开始分析学习材料并生成教学设计JSON数据："""
 
     return prompt
+
+def get_teaching_design_prompt_without_template(user_file_content: str) -> str:
+    """
+    获取教学设计生成提示词（不依赖模板文件）
+    
+    Args:
+        user_file_content: 用户上传文件的文本内容
+        
+    Returns:
+        str: 完整的提示词
+    """
+    return get_teaching_design_prompt(user_file_content, template_file_content=None)
 
 def get_json_schema_prompt() -> str:
     """

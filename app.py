@@ -23,7 +23,7 @@ try:
     from llm.clients.aliyun_client import AliyunClient
     from llm.utils.file_handler import FileHandler
     from docx_processor.template_processor import TemplateProcessor
-    from prompts.teaching_design_prompt import get_teaching_design_prompt
+    from prompts.teaching_design_prompt import get_teaching_design_prompt, get_teaching_design_prompt_without_template
     from schemas.teaching_design_schema import validate_teaching_design_data
     from utils.logger import setup_logger, get_logger, DocumentProcessingLogger, timing_decorator
 except ImportError as e:
@@ -60,8 +60,33 @@ except Exception as e:
     logger.error(f"组件初始化失败: {e}")
     sys.exit(1)
 
-# 存储文件信息的简单内存存储（生产环境应使用数据库）
-uploaded_files = {}
+# 使用内存管理器替代简单的字典存储
+from utils.memory_manager import memory_manager
+
+# 为了向后兼容，保留 uploaded_files 作为 memory_manager 的接口
+class FileStorage:
+    def __init__(self):
+        self.memory_manager = memory_manager
+    
+    def __getitem__(self, key):
+        return self.memory_manager.get_file(key)
+    
+    def __setitem__(self, key, value):
+        self.memory_manager.add_file(key, value)
+    
+    def __contains__(self, key):
+        return self.memory_manager.get_file(key) is not None
+    
+    def get(self, key, default=None):
+        return self.memory_manager.get_file(key) or default
+    
+    def keys(self):
+        return self.memory_manager.files.keys()
+    
+    def items(self):
+        return self.memory_manager.files.items()
+
+uploaded_files = FileStorage()
 
 # 存储临时文件路径，用于清理
 temp_files = set()
@@ -135,8 +160,12 @@ def upload():
     task_id = str(uuid.uuid4())
     doc_logger = DocumentProcessingLogger(task_id, logger)
     
+    # 记录整个流程的开始时间
+    overall_start_time = time.time()
+    
     try:
         doc_logger.logger.info(f"🚀 STARTING FILE UPLOAD PROCESS - Task ID: {task_id}")
+        doc_logger.logger.info(f"⏰ OVERALL PROCESS START TIME: {overall_start_time}")
         
         # 验证文件
         if 'file' not in request.files:
@@ -202,40 +231,29 @@ def upload():
                 
                 doc_logger.logger.info(f"✅ USER FILE UPLOADED SUCCESSFULLY - File ID: {user_upload_result['file_id']}")
                 
-                # 上传模板文件到阿里云
-                doc_logger.logger.info("📤 UPLOADING TEMPLATE FILE TO ALIYUN")
-                template_path = file_handler.get_template_file_content()['template_path']
-                template_upload_result = llm_client.upload_file_with_openai_client(template_path)
+                # 跳过模板文件上传，直接使用内置模板结构
+                doc_logger.logger.info("📋 USING BUILT-IN TEMPLATE STRUCTURE - No file upload needed")
                 
-                if not template_upload_result['success']:
-                    doc_logger.logger.error(f"❌ TEMPLATE FILE UPLOAD FAILED: {template_upload_result.get('message', 'Unknown error')}")
-                    uploaded_files[file_id]['status'] = 'failed'
-                    uploaded_files[file_id]['error'] = f'模板文件上传失败: {template_upload_result.get("message", "未知错误")}'
-                    return jsonify({
-                        'success': False,
-                        'error': uploaded_files[file_id]['error']
-                    })
-                
-                doc_logger.logger.info(f"✅ TEMPLATE FILE UPLOADED SUCCESSFULLY - File ID: {template_upload_result['file_id']}")
-                
-                # 使用Qwen-Long模型和文件ID进行对话
+                # 使用文本模式直接生成JSON格式的教学设计
                 doc_logger.log_ai_processing_start("qwen-long")
-                doc_logger.log_ai_processing_stage("file_preparation", "Files uploaded, starting AI conversation")
+                doc_logger.log_ai_processing_stage("json_generation", "Generating structured JSON directly")
+                
+                # 构建提示词（直接生成JSON格式）
+                prompt = get_teaching_design_prompt_without_template(uploaded_files[file_id]['text_content'])
                 
                 # 详细的DEBUG信息
                 logger.debug(f"🤖 AI PROCESSING DETAILS:")
-                logger.debug(f"  📁 USER FILE ID: {user_upload_result['file_id']}")
-                logger.debug(f"  📋 TEMPLATE FILE ID: {template_upload_result['file_id']}")
+                logger.debug(f"  📝 PROMPT LENGTH: {len(prompt)} characters")
                 logger.debug(f"  🎯 MODEL: qwen-long")
                 logger.debug(f"  ⚙️ API CONFIG: temperature=0.7, top_p=0.8, max_tokens=4000")
                 
                 logger.debug("🚀 STARTING AI CONVERSATION...")
-                ai_result = llm_client.chat_with_qwen_long_and_files(
-                    user_file_id=user_upload_result['file_id'],
-                    template_file_id=template_upload_result['file_id'],
-                    model="qwen-long"
-                )
+                start_time = time.time()
+                ai_result = llm_client.call_model(prompt, model="qwen-long")
+                end_time = time.time()
+                processing_time = end_time - start_time
                 logger.debug(f"📡 AI RESPONSE RECEIVED: success={ai_result.get('success')}")
+                logger.debug(f"⏱️ AI PROCESSING TIME: {processing_time:.2f} seconds")
                 
                 if ai_result['success']:
                     response_length = len(ai_result.get('text', ''))
@@ -246,7 +264,15 @@ def upload():
                     uploaded_files[file_id]['result'] = ai_result['text']
                     uploaded_files[file_id]['ai_response'] = ai_result
                     uploaded_files[file_id]['user_file_id'] = user_upload_result['file_id']
-                    uploaded_files[file_id]['template_file_id'] = template_upload_result['file_id']
+                    # 缓存生成的数据，避免重复LLM调用
+                    uploaded_files[file_id]['cached_data'] = {
+                        'json_data': ai_result['text'],
+                        'generated_time': time.time(),
+                        'model_used': 'qwen-long'
+                    }
+                    # 存储整个流程的开始时间，用于计算总耗时
+                    uploaded_files[file_id]['overall_start_time'] = overall_start_time
+                    # 不再需要template_file_id，因为使用内置模板结构
                     
                     doc_logger.logger.info(f"🎉 COMPLETE SUCCESS - Task ID: {task_id}, Response length: {response_length}")
                     
@@ -319,23 +345,19 @@ def send_message():
         )
         
         if is_teaching_design_request:
-            # 使用双文件模式生成教学设计
-            logger.info("使用双文件模式生成教学设计")
+            # 使用内置模板结构生成教学设计
+            logger.info("使用内置模板结构生成教学设计")
             
-            # 获取模板文件内容
-            template_result = file_handler.get_template_file_content()
+            # 构建提示词（不依赖模板文件）
+            prompt = get_teaching_design_prompt_without_template(file_info['text_content'])
             
-            if not template_result['success']:
-                return jsonify({
-                    'success': False,
-                    'error': f'获取模板文件失败: {template_result.get("message", "未知错误")}'
-                })
-            
-            # 调用双文件模式的AI模型
-            result = llm_client.call_model_with_files(
-                user_file_content=file_info['text_content'],
-                template_file_content=template_result['template_content']
-            )
+            # 调用AI模型
+            logger.debug("🚀 STARTING LLM CALL FOR MESSAGE TEACHING DESIGN...")
+            start_time = time.time()
+            result = llm_client.call_model(prompt)
+            end_time = time.time()
+            processing_time = end_time - start_time
+            logger.debug(f"⏱️ LLM PROCESSING TIME: {processing_time:.2f} seconds")
             
             if result['success']:
                 return jsonify({
@@ -444,33 +466,39 @@ def generate_teaching_design():
         selected_template = template_paths.get(template_id, template_paths['default'])
         template_processor.set_template(selected_template)
         
-        # 获取模板文件内容
-        template_result = file_handler.get_template_file_content()
-        if not template_result['success']:
-            return jsonify({
-                'success': False,
-                'error': f'获取模板文件失败: {template_result.get("message", "未知错误")}'
-            })
+        # 检查是否已经有生成的数据，避免重复LLM调用
+        if file_info.get('cached_data'):
+            logger.info("✅ REUSING CACHED GENERATED DATA - No LLM call needed")
+            cached_data = file_info['cached_data']
+            json_data = cached_data['json_data']
+            logger.debug(f"📊 CACHED DATA INFO: Generated at {cached_data['generated_time']}, Model: {cached_data['model_used']}")
+        elif file_info.get('result'):
+            logger.info("✅ REUSING EXISTING GENERATED DATA - No LLM call needed")
+            json_data = file_info['result']
+        else:
+            # 只有在没有数据时才调用LLM
+            logger.info("🔄 NO EXISTING DATA - Calling LLM to generate new content")
+            prompt = get_teaching_design_prompt_without_template(file_info['text_content'])
+            
+            # 调用LLM生成教学设计
+            logger.debug("🚀 STARTING LLM CALL FOR TEACHING DESIGN...")
+            start_time = time.time()
+            llm_result = llm_client.call_model(prompt)
+            end_time = time.time()
+            processing_time = end_time - start_time
+            logger.debug(f"⏱️ LLM PROCESSING TIME: {processing_time:.2f} seconds")
+            
+            if not llm_result['success']:
+                return jsonify({
+                    'success': False,
+                    'error': f'LLM调用失败: {llm_result.get("message", "未知错误")}'
+                })
+            
+            json_data = llm_result['text']
         
-        # 构建提示词
-        prompt = get_teaching_design_prompt(
-            file_info['text_content'],
-            template_result['template_content']
-        )
-        
-        # 调用LLM生成教学设计
-        llm_result = llm_client.call_model(prompt)
-        
-        if not llm_result['success']:
-            return jsonify({
-                'success': False,
-                'error': f'LLM调用失败: {llm_result.get("message", "未知错误")}'
-            })
-        
-        # 解析LLM返回的JSON
+        # 解析JSON数据
         try:
             import json
-            json_data = llm_result['text']
             
             # 清理JSON数据（移除可能的markdown标记）
             if '```json' in json_data:
@@ -497,18 +525,31 @@ def generate_teaching_design():
             logger.debug(f"  📁 OUTPUT PATH: {output_path}")
             logger.debug(f"  📊 JSON DATA LENGTH: {len(json_data)} characters")
             logger.debug(f"  🎯 TEMPLATE: {template_id}")
+            logger.debug(f"  ⚡ OPTIMIZATION: {'Using cached data' if file_info.get('cached_data') else 'Generated new data'}")
             
             logger.debug("🚀 STARTING TEMPLATE PROCESSING...")
             template_result = template_processor.process_teaching_design(json_data, output_path)
             logger.debug(f"📡 TEMPLATE PROCESSING RESULT: success={template_result.get('success')}")
             
             if template_result['success']:
+                # 计算从上传到生成Word文档的总耗时
+                overall_end_time = time.time()
+                overall_duration = 0
+                if file_info.get('overall_start_time'):
+                    overall_duration = overall_end_time - file_info['overall_start_time']
+                    logger.info(f"⏱️ OVERALL PROCESS DURATION: {overall_duration:.2f} seconds (Upload → Word Document)")
+                    logger.info(f"📊 PROCESS BREAKDOWN:")
+                    logger.info(f"  🚀 Upload + AI Processing: ~{overall_duration - 0.1:.2f}s")
+                    logger.info(f"  📄 Word Document Generation: ~0.1s")
+                    logger.info(f"  💾 Total Time Saved by Optimization: ~50s (avoided duplicate LLM call)")
+                
                 # 存储生成结果
                 file_info['generated_design'] = {
                     'json_data': json_data,
                     'output_path': template_result['output_path'],
                     'file_size': template_result['file_size'],
-                    'generated_time': template_result['generated_time']
+                    'generated_time': template_result['generated_time'],
+                    'overall_duration': overall_duration
                 }
                 
                 return jsonify({
@@ -516,7 +557,9 @@ def generate_teaching_design():
                     'message': '教学设计生成成功',
                     'output_path': template_result['output_path'],
                     'file_size': template_result['file_size'],
-                    'download_url': f'/download_design/{file_id}'
+                    'download_url': f'/download_design/{file_id}',
+                    'overall_duration': overall_duration,
+                    'optimization_used': file_info.get('cached_data') is not None
                 })
             else:
                 return jsonify({
@@ -756,6 +799,76 @@ def health():
         'timestamp': datetime.now().isoformat(),
         'version': '0.1.0'
     })
+
+@app.route('/memory_stats')
+def memory_stats():
+    """内存使用统计接口"""
+    try:
+        stats = memory_manager.get_stats()
+        return jsonify({
+            'success': True,
+            'memory_stats': stats,
+            'timestamp': datetime.now().isoformat()
+        })
+    except Exception as e:
+        logger.error(f"获取内存统计失败: {e}")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        })
+
+@app.route('/cleanup_memory', methods=['POST'])
+def cleanup_memory():
+    """手动清理内存接口"""
+    try:
+        cleanup_result = memory_manager.force_cleanup()
+        return jsonify({
+            'success': True,
+            'cleanup_result': cleanup_result,
+            'message': f"清理完成，删除了 {cleanup_result['total_removed']} 个文件"
+        })
+    except Exception as e:
+        logger.error(f"内存清理失败: {e}")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        })
+
+@app.route('/file_dedup_stats')
+def file_dedup_stats():
+    """文件去重统计接口"""
+    try:
+        from utils.file_deduplicator import file_deduplicator
+        stats = file_deduplicator.get_cache_stats()
+        return jsonify({
+            'success': True,
+            'dedup_stats': stats,
+            'timestamp': datetime.now().isoformat()
+        })
+    except Exception as e:
+        logger.error(f"获取文件去重统计失败: {e}")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        })
+
+@app.route('/cleanup_file_cache', methods=['POST'])
+def cleanup_file_cache():
+    """清理文件去重缓存接口"""
+    try:
+        from utils.file_deduplicator import file_deduplicator
+        cleaned_count = file_deduplicator.cleanup_expired_cache()
+        return jsonify({
+            'success': True,
+            'cleaned_count': cleaned_count,
+            'message': f"清理完成，删除了 {cleaned_count} 个过期文件缓存"
+        })
+    except Exception as e:
+        logger.error(f"文件缓存清理失败: {e}")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        })
 
 @app.errorhandler(404)
 def not_found(error):

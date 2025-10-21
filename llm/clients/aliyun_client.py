@@ -330,7 +330,7 @@ class AliyunClient:
 
     def upload_file_with_openai_client(self, file_path: str) -> Dict[str, Any]:
         """
-        使用OpenAI客户端上传文件到阿里云百炼
+        使用OpenAI客户端上传文件到阿里云百炼（支持去重）
         
         Args:
             file_path: 文件路径
@@ -341,8 +341,30 @@ class AliyunClient:
         try:
             from openai import OpenAI
             from pathlib import Path
+            from utils.file_deduplicator import file_deduplicator
             
-            # 创建OpenAI客户端
+            # 计算文件哈希
+            with open(file_path, 'rb') as f:
+                file_content = f.read()
+            
+            file_hash = file_deduplicator.calculate_file_hash(file_content)
+            
+            # 检查是否已上传过相同文件
+            cached_info = file_deduplicator.get_cached_file_info(file_hash)
+            if cached_info and cached_info.get('aliyun_file_id'):
+                logger.info(f"🔄 FILE ALREADY UPLOADED TO ALIYUN: {file_path} (Hash: {file_hash[:16]}...)")
+                return {
+                    'success': True,
+                    'file_id': cached_info['aliyun_file_id'],
+                    'filename': cached_info['original_filename'],
+                    'purpose': 'file-extract',
+                    'size': cached_info['file_size'],
+                    'created_at': cached_info.get('aliyun_upload_time'),
+                    'is_cached': True,
+                    'file_hash': file_hash
+                }
+            
+            # 新文件，需要上传
             client = OpenAI(
                 api_key=self.api_key,
                 base_url=self.base_url
@@ -354,15 +376,26 @@ class AliyunClient:
                 purpose="file-extract"
             )
             
-            return {
+            result = {
                 'success': True,
                 'file_id': file_object.id,
                 'filename': file_object.filename,
                 'purpose': file_object.purpose,
                 'size': file_object.bytes,
                 'created_at': file_object.created_at,
-                'data': file_object
+                'data': file_object,
+                'is_cached': False,
+                'file_hash': file_hash
             }
+            
+            # 更新缓存，记录阿里云文件ID
+            if cached_info:
+                cached_info['aliyun_file_id'] = file_object.id
+                cached_info['aliyun_upload_time'] = file_object.created_at
+                file_deduplicator.update_file_cache(file_hash, cached_info)
+            
+            logger.info(f"📤 NEW FILE UPLOADED TO ALIYUN: {file_path} -> {file_object.id}")
+            return result
             
         except Exception as e:
             logger.error(f"OpenAI客户端文件上传失败: {e}")

@@ -105,7 +105,7 @@ class FileHandler:
     
     def save_uploaded_file(self, file_content: bytes, filename: str) -> Dict[str, Any]:
         """
-        保存上传的文件
+        保存上传的文件（支持去重）
         
         Args:
             file_content: 文件内容
@@ -115,7 +115,32 @@ class FileHandler:
             Dict[str, Any]: 保存结果
         """
         try:
-            # 生成唯一文件名
+            # 导入文件去重器
+            from utils.file_deduplicator import file_deduplicator
+            
+            # 检查是否为重复文件
+            dedup_result = file_deduplicator.process_file_upload(file_content, filename)
+            
+            if dedup_result['is_duplicate']:
+                # 重复文件，直接返回缓存信息
+                cached_info = dedup_result['cached_info']
+                logger.info(f"🔄 DUPLICATE FILE DETECTED: {filename} - Using cached result")
+                
+                return {
+                    'success': True,
+                    'is_duplicate': True,
+                    'file_id': cached_info['file_id'],
+                    'original_filename': cached_info['original_filename'],
+                    'saved_filename': cached_info['saved_filename'],
+                    'file_path': cached_info['file_path'],
+                    'file_size': cached_info['file_size'],
+                    'upload_time': cached_info['upload_time'],
+                    'file_hash': dedup_result['file_hash'],
+                    'message': f'文件 "{filename}" 已存在，使用缓存结果'
+                }
+            
+            # 新文件，正常处理
+            file_hash = dedup_result['file_hash']
             file_id = str(uuid.uuid4())
             _, ext = os.path.splitext(filename)
             unique_filename = f"{file_id}{ext}"
@@ -131,14 +156,20 @@ class FileHandler:
             if validation['is_valid']:
                 result = {
                     'success': True,
+                    'is_duplicate': False,
                     'file_id': file_id,
                     'original_filename': filename,
                     'saved_filename': unique_filename,
                     'file_path': file_path,
                     'file_size': len(file_content),
-                    'upload_time': datetime.now().isoformat()
+                    'upload_time': datetime.now().isoformat(),
+                    'file_hash': file_hash
                 }
-                logger.info(f"文件保存成功: {filename} -> {unique_filename}")
+                
+                # 添加到去重缓存
+                file_deduplicator.add_file_to_cache(file_hash, result)
+                
+                logger.info(f"📁 NEW FILE SAVED: {filename} -> {unique_filename} (Hash: {file_hash[:16]}...)")
                 return result
             else:
                 # 删除无效文件
