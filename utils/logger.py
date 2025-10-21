@@ -208,14 +208,28 @@ def get_logger(name: str = None) -> logging.Logger:
         name: Logger name (optional)
     
     Returns:
-        Logger instance
+        Logger instance with proper configuration
     """
     if name is None:
         # Get caller's module name
         frame = sys._getframe(1)
         name = frame.f_globals.get('__name__', 'ai_doc_assistant')
     
-    return logging.getLogger(name)
+    logger = logging.getLogger(name)
+    
+    # 如果日志器没有处理器，使用默认配置
+    if not logger.handlers:
+        # 使用默认日志器的配置
+        logger.setLevel(default_logger.level)
+        
+        # 复制默认日志器的处理器
+        for handler in default_logger.handlers:
+            logger.addHandler(handler)
+        
+        # 防止重复日志
+        logger.propagate = False
+    
+    return logger
 
 class DocumentProcessingLogger:
     """Specialized logger for document processing operations"""
@@ -304,7 +318,7 @@ class DocumentProcessingLogger:
 # Initialize default logger
 default_logger = setup_logger(
     name="ai_doc_assistant",
-    log_level=os.getenv("LOG_LEVEL", "INFO"),
+    log_level=os.getenv("LOG_LEVEL", "DEBUG"),
     log_file=os.getenv("LOG_FILE", "./logs/app.log"),
     console_output=True,
     enable_colors=True

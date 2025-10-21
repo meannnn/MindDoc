@@ -222,11 +222,20 @@ def upload():
                 doc_logger.log_ai_processing_start("qwen-long")
                 doc_logger.log_ai_processing_stage("file_preparation", "Files uploaded, starting AI conversation")
                 
+                # 详细的DEBUG信息
+                logger.debug(f"🤖 AI PROCESSING DETAILS:")
+                logger.debug(f"  📁 USER FILE ID: {user_upload_result['file_id']}")
+                logger.debug(f"  📋 TEMPLATE FILE ID: {template_upload_result['file_id']}")
+                logger.debug(f"  🎯 MODEL: qwen-long")
+                logger.debug(f"  ⚙️ API CONFIG: temperature=0.7, top_p=0.8, max_tokens=4000")
+                
+                logger.debug("🚀 STARTING AI CONVERSATION...")
                 ai_result = llm_client.chat_with_qwen_long_and_files(
                     user_file_id=user_upload_result['file_id'],
                     template_file_id=template_upload_result['file_id'],
                     model="qwen-long"
                 )
+                logger.debug(f"📡 AI RESPONSE RECEIVED: success={ai_result.get('success')}")
                 
                 if ai_result['success']:
                     response_length = len(ai_result.get('text', ''))
@@ -482,7 +491,16 @@ def generate_teaching_design():
             output_filename = f"教学设计_{file_info['original_filename']}"
             output_path = os.path.join('outputs', output_filename)
             
+            # 详细的模板处理DEBUG信息
+            logger.debug(f"📝 TEMPLATE PROCESSING DETAILS:")
+            logger.debug(f"  📄 OUTPUT FILENAME: {output_filename}")
+            logger.debug(f"  📁 OUTPUT PATH: {output_path}")
+            logger.debug(f"  📊 JSON DATA LENGTH: {len(json_data)} characters")
+            logger.debug(f"  🎯 TEMPLATE: {template_id}")
+            
+            logger.debug("🚀 STARTING TEMPLATE PROCESSING...")
             template_result = template_processor.process_teaching_design(json_data, output_path)
+            logger.debug(f"📡 TEMPLATE PROCESSING RESULT: success={template_result.get('success')}")
             
             if template_result['success']:
                 # 存储生成结果

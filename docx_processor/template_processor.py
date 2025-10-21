@@ -82,11 +82,18 @@ class TemplateProcessor:
         """
         logger.info(f"📝 STARTING TEMPLATE PROCESSING - Output: {output_path}")
         
+        # 详细的DEBUG信息
+        logger.debug(f"📊 INPUT DATA LENGTH: {len(json_data)} characters")
+        logger.debug(f"📄 OUTPUT PATH: {output_path}")
+        logger.debug(f"📋 TEMPLATE STATUS: {'Loaded' if self.template else 'Not loaded'}")
+        logger.debug(f"📝 JSON DATA PREVIEW: {json_data[:300]}..." if len(json_data) > 300 else f"📝 JSON DATA: {json_data}")
+        
         try:
             # 解析JSON数据
             logger.debug("🔍 PARSING JSON DATA")
             data_dict = json.loads(json_data)
             logger.info(f"✅ JSON PARSED SUCCESSFULLY - Keys: {list(data_dict.keys())}")
+            logger.debug(f"📋 PARSED DATA STRUCTURE: {json.dumps({k: type(v).__name__ for k, v in data_dict.items()}, ensure_ascii=False)}")
             
             # 验证数据格式
             logger.debug("✅ VALIDATING DATA FORMAT")

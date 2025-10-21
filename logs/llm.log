@@ -9260,3 +9260,49 @@ jinja2.exceptions.TemplateNotFound: index.html
 2025-09-25 21:35:41 | [32mINFO[0m | ai_doc_assistant | log_ai_processing_complete:264 | 🤖 AI PROCESSING COMPLETE: ✅ SUCCESS - Generated 5215 characters using qwen-long
 2025-09-25 21:35:41 | [32mINFO[0m | ai_doc_assistant | upload:235 | ✅ AI PROCESSING SUCCESSFUL - Updating file status
 2025-09-25 21:35:41 | [32mINFO[0m | ai_doc_assistant | upload:242 | 🎉 COMPLETE SUCCESS - Task ID: 33339b7c-cb54-49a4-aec8-c256aea00a17, Response length: 5215
+2025-10-20 16:41:26 | [32mINFO[0m | ai_doc_assistant | <module>:58 | 组件初始化成功
+2025-10-20 16:41:26 | [32mINFO[0m | ai_doc_assistant | <module>:763 | 启动AI文档助手，端口: 5000, 调试模式: False
+2025-10-20 16:41:44 | [32mINFO[0m | ai_doc_assistant | upload:139 | 🚀 STARTING FILE UPLOAD PROCESS - Task ID: cf790fb2-4cb6-4208-8381-6d5d16a2768b
+2025-10-20 16:41:44 | [32mINFO[0m | ai_doc_assistant | upload:155 | 📋 PROCESSING PARAMETERS - Template: final_table, AI Model: deepseek-chat
+2025-10-20 16:41:44 | [32mINFO[0m | ai_doc_assistant | start_timer:32 | ⏱️  START: cf790fb2-4cb6-4208-8381-6d5d16a2768b.upload - Uploading 孟德尔杂交试验.docx
+2025-10-20 16:41:44 | [32mINFO[0m | ai_doc_assistant | log_upload_start:232 | 📤 UPLOAD START: 孟德尔杂交试验.docx (14485 bytes)
+2025-10-20 16:41:44 | [32mINFO[0m | ai_doc_assistant | end_timer:50 | ⏱️  END: cf790fb2-4cb6-4208-8381-6d5d16a2768b.upload - ✅ SUCCESS - Duration: 0.008s Saved as f26cb94c-bbd5-4ac3-8fa7-0b78a0110970.docx
+2025-10-20 16:41:44 | [32mINFO[0m | ai_doc_assistant | log_upload_complete:238 | 📤 UPLOAD COMPLETE: ✅ SUCCESS - Saved as f26cb94c-bbd5-4ac3-8fa7-0b78a0110970.docx
+2025-10-20 16:41:44 | [32mINFO[0m | ai_doc_assistant | start_timer:32 | ⏱️  START: cf790fb2-4cb6-4208-8381-6d5d16a2768b.extraction - Extracting text from document
+2025-10-20 16:41:44 | [32mINFO[0m | ai_doc_assistant | log_text_extraction_start:243 | 📄 TEXT EXTRACTION START: Processing document content
+2025-10-20 16:41:45 | [32mINFO[0m | ai_doc_assistant | end_timer:50 | ⏱️  END: cf790fb2-4cb6-4208-8381-6d5d16a2768b.extraction - ✅ SUCCESS - Duration: 0.050s 
+2025-10-20 16:41:45 | [32mINFO[0m | ai_doc_assistant | log_text_extraction_complete:249 | 📄 TEXT EXTRACTION COMPLETE: ✅ SUCCESS - Extracted 1814 characters
+2025-10-20 16:41:45 | [32mINFO[0m | ai_doc_assistant | upload:187 | 🤖 STARTING AI PROCESSING - File ID: f26cb94c-bbd5-4ac3-8fa7-0b78a0110970
+2025-10-20 16:41:45 | [32mINFO[0m | ai_doc_assistant | upload:191 | 📤 UPLOADING USER FILE TO ALIYUN
+2025-10-20 16:41:48 | [32mINFO[0m | ai_doc_assistant | upload:203 | ✅ USER FILE UPLOADED SUCCESSFULLY - File ID: file-fe-444b8008e6aa43bb840de442
+2025-10-20 16:41:48 | [32mINFO[0m | ai_doc_assistant | upload:206 | 📤 UPLOADING TEMPLATE FILE TO ALIYUN
+2025-10-20 16:41:48 | [32mINFO[0m | ai_doc_assistant | upload:219 | ✅ TEMPLATE FILE UPLOADED SUCCESSFULLY - File ID: file-fe-ba9139bfc0304af0b1984929
+2025-10-20 16:41:48 | [32mINFO[0m | ai_doc_assistant | start_timer:32 | ⏱️  START: cf790fb2-4cb6-4208-8381-6d5d16a2768b.ai_processing - AI processing with qwen-long
+2025-10-20 16:41:48 | [32mINFO[0m | ai_doc_assistant | log_ai_processing_start:254 | 🤖 AI PROCESSING START: Using model qwen-long
+2025-10-20 16:41:48 | [32mINFO[0m | ai_doc_assistant | log_stage:71 | 📋 STAGE: cf790fb2-4cb6-4208-8381-6d5d16a2768b.ai_processing -> file_preparation - Files uploaded, starting AI conversation
+2025-10-20 16:42:48 | [32mINFO[0m | ai_doc_assistant | end_timer:50 | ⏱️  END: cf790fb2-4cb6-4208-8381-6d5d16a2768b.ai_processing - ✅ SUCCESS - Duration: 59.572s 
+2025-10-20 16:42:48 | [32mINFO[0m | ai_doc_assistant | log_ai_processing_complete:264 | 🤖 AI PROCESSING COMPLETE: ✅ SUCCESS - Generated 4712 characters using qwen-long
+2025-10-20 16:42:48 | [32mINFO[0m | ai_doc_assistant | upload:235 | ✅ AI PROCESSING SUCCESSFUL - Updating file status
+2025-10-20 16:42:48 | [32mINFO[0m | ai_doc_assistant | upload:242 | 🎉 COMPLETE SUCCESS - Task ID: cf790fb2-4cb6-4208-8381-6d5d16a2768b, Response length: 4712
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | upload:139 | 🚀 STARTING FILE UPLOAD PROCESS - Task ID: d35bfde9-8d28-4bdc-bc23-0874289a765b
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | upload:155 | 📋 PROCESSING PARAMETERS - Template: final_table, AI Model: deepseek-chat
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | start_timer:32 | ⏱️  START: d35bfde9-8d28-4bdc-bc23-0874289a765b.upload - Uploading 孟德尔杂交试验.docx
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | log_upload_start:232 | 📤 UPLOAD START: 孟德尔杂交试验.docx (14485 bytes)
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | end_timer:50 | ⏱️  END: d35bfde9-8d28-4bdc-bc23-0874289a765b.upload - ✅ SUCCESS - Duration: 0.008s Saved as 8f662260-8dcf-471f-b673-f613677b7afc.docx
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | log_upload_complete:238 | 📤 UPLOAD COMPLETE: ✅ SUCCESS - Saved as 8f662260-8dcf-471f-b673-f613677b7afc.docx
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | start_timer:32 | ⏱️  START: d35bfde9-8d28-4bdc-bc23-0874289a765b.extraction - Extracting text from document
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | log_text_extraction_start:243 | 📄 TEXT EXTRACTION START: Processing document content
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | end_timer:50 | ⏱️  END: d35bfde9-8d28-4bdc-bc23-0874289a765b.extraction - ✅ SUCCESS - Duration: 0.007s 
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | log_text_extraction_complete:249 | 📄 TEXT EXTRACTION COMPLETE: ✅ SUCCESS - Extracted 1814 characters
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | upload:187 | 🤖 STARTING AI PROCESSING - File ID: 8f662260-8dcf-471f-b673-f613677b7afc
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | upload:191 | 📤 UPLOADING USER FILE TO ALIYUN
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | upload:203 | ✅ USER FILE UPLOADED SUCCESSFULLY - File ID: file-fe-c0dc6453e6064121ad06b061
+2025-10-20 16:46:14 | [32mINFO[0m | ai_doc_assistant | upload:206 | 📤 UPLOADING TEMPLATE FILE TO ALIYUN
+2025-10-20 16:46:15 | [32mINFO[0m | ai_doc_assistant | upload:219 | ✅ TEMPLATE FILE UPLOADED SUCCESSFULLY - File ID: file-fe-661607d426bf451c81df79c3
+2025-10-20 16:46:15 | [32mINFO[0m | ai_doc_assistant | start_timer:32 | ⏱️  START: d35bfde9-8d28-4bdc-bc23-0874289a765b.ai_processing - AI processing with qwen-long
+2025-10-20 16:46:15 | [32mINFO[0m | ai_doc_assistant | log_ai_processing_start:254 | 🤖 AI PROCESSING START: Using model qwen-long
+2025-10-20 16:46:15 | [32mINFO[0m | ai_doc_assistant | log_stage:71 | 📋 STAGE: d35bfde9-8d28-4bdc-bc23-0874289a765b.ai_processing -> file_preparation - Files uploaded, starting AI conversation
+2025-10-20 16:47:15 | [32mINFO[0m | ai_doc_assistant | end_timer:50 | ⏱️  END: d35bfde9-8d28-4bdc-bc23-0874289a765b.ai_processing - ✅ SUCCESS - Duration: 60.416s 
+2025-10-20 16:47:15 | [32mINFO[0m | ai_doc_assistant | log_ai_processing_complete:264 | 🤖 AI PROCESSING COMPLETE: ✅ SUCCESS - Generated 4359 characters using qwen-long
+2025-10-20 16:47:15 | [32mINFO[0m | ai_doc_assistant | upload:235 | ✅ AI PROCESSING SUCCESSFUL - Updating file status
+2025-10-20 16:47:15 | [32mINFO[0m | ai_doc_assistant | upload:242 | 🎉 COMPLETE SUCCESS - Task ID: d35bfde9-8d28-4bdc-bc23-0874289a765b, Response length: 4359

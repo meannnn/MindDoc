@@ -86,21 +86,36 @@ class AliyunClient:
                 logger.info(f"🚀 CALLING ALIYUN API (Attempt {attempt + 1}/{max_retries + 1}): {url}")
                 logger.debug(f"📤 REQUEST DATA: {json.dumps(data, ensure_ascii=False, indent=2)}")
                 
+                # 发送请求前的详细DEBUG信息
+                logger.debug(f"🔗 REQUEST URL: {url}")
+                logger.debug(f"📊 REQUEST PARAMS: model={data.get('model')}, messages_count={len(data.get('messages', []))}")
+                logger.debug(f"⚙️ REQUEST CONFIG: temperature={data.get('temperature')}, top_p={data.get('top_p')}, max_tokens={data.get('max_tokens')}")
+                logger.debug(f"📝 PROMPT LENGTH: {len(data.get('messages', [{}])[0].get('content', ''))} characters")
+                
                 # 发送请求
+                logger.debug("🌐 SENDING HTTP REQUEST...")
                 response = self.session.post(url, json=data, timeout=120)
+                logger.debug(f"📡 HTTP RESPONSE RECEIVED: status_code={response.status_code}, headers={dict(response.headers)}")
                 
                 # 处理响应
                 if response.status_code == HTTPStatus.OK:
+                    logger.debug("✅ HTTP STATUS OK - Parsing JSON response...")
                     result = response.json()
                     logger.info("✅ API CALL SUCCESSFUL")
                     logger.debug(f"📥 RESPONSE DATA: {json.dumps(result, ensure_ascii=False, indent=2)}")
                     
                     # 提取响应内容（OpenAI兼容格式）
+                    logger.debug("🔍 EXTRACTING RESPONSE CONTENT...")
                     choices = result.get('choices', [])
+                    logger.debug(f"📋 RESPONSE CHOICES COUNT: {len(choices)}")
+                    
                     if choices and len(choices) > 0:
                         text = choices[0].get('message', {}).get('content', '')
+                        logger.debug(f"📝 EXTRACTED TEXT LENGTH: {len(text)} characters")
+                        logger.debug(f"📄 EXTRACTED TEXT PREVIEW: {text[:200]}..." if len(text) > 200 else f"📄 EXTRACTED TEXT: {text}")
                     else:
                         text = ''
+                        logger.warning("⚠️ NO CHOICES FOUND IN RESPONSE")
                     
                     return {
                         'success': True,
