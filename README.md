@@ -302,7 +302,7 @@ DEFAULT_OUTPUT_DIR=./outputs
 LOG_FILE=./logs/app.log
 
 # 日志配置
-LOG_LEVEL=INFO
+LOG_LEVEL=debug
 ENABLE_FILE_LOGGING=true
 
 # AI模型参数
